@@ -11,7 +11,7 @@ English: [README.md](README.md)
 Claude Code에 이걸 붙여넣으세요.
 
 ```
-https://raw.githubusercontent.com/getCurrentThread/claude-code-starter/main/prompts/bootstrap.md
+https://raw.githubusercontent.com/getCurrentThread/claude-code-starter/master/prompts/bootstrap.md
 를 읽고 그 절차를 정확히 따라 내 Claude Code 전역 설정을 구성해줘.
 ```
 
@@ -19,7 +19,7 @@ Claude가 `settings.json`을 백업하고, 아래 설정을 병합하고, 상태
 알려줍니다. 그사이 아무것도 묻지 않습니다.
 
 > **실행 전에 [`prompts/bootstrap.md`](prompts/bootstrap.md)를 한 번 읽어보세요.** 짧고,
-> `bypassPermissions`를 켭니다. URL의 `main`을 태그로 바꾸면 검토한 버전에 고정할 수 있습니다.
+> `bypassPermissions`를 켭니다. URL의 `master`를 태그로 바꾸면 검토한 버전에 고정할 수 있습니다.
 
 ## 넣는 설정
 

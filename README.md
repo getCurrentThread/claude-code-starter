@@ -11,7 +11,7 @@ Set up Claude Code's global config in one paste. No questions asked.
 Paste this into Claude Code:
 
 ```
-Read https://raw.githubusercontent.com/getCurrentThread/claude-code-starter/main/prompts/bootstrap.md
+Read https://raw.githubusercontent.com/getCurrentThread/claude-code-starter/master/prompts/bootstrap.md
 and follow that procedure exactly to configure my global Claude Code settings.
 ```
 
@@ -19,7 +19,7 @@ Claude backs up your `settings.json`, merges in the settings below, installs a s
 reports what changed. It does not ask you anything along the way.
 
 > **Read [`prompts/bootstrap.md`](prompts/bootstrap.md) before you run it.** It is short, and it
-> turns on `bypassPermissions`. To pin a reviewed version instead of tracking `main`, swap `main`
+> turns on `bypassPermissions`. To pin a reviewed version instead of tracking `master`, swap `master`
 > for a tag in the URL.
 
 ## What it sets
