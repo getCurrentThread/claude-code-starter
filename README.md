@@ -1,63 +1,75 @@
 # claude-code-starter
 
-Set up Claude Code's global config in one paste. No questions asked.
+Sets up your global Claude Code configuration from one prompt. Claude backs up the files it will
+edit, applies a preset and reports the changes without asking for input.
 
-한국어: [README.ko.md](README.ko.md)
+[한국어](README.ko.md)
 
----
+The preset sets the model and effort, enables Remote Control and agent teams, installs a small
+status line when needed, and adds subagent rules to global `CLAUDE.md`.
 
-## Use it
+## How it works
 
-Paste this into Claude Code:
+[`prompts/bootstrap.md`](prompts/bootstrap.md) is the procedure Claude follows. It reads
+`settings.json` from `CLAUDE_CONFIG_DIR` if set, or `~/.claude` by default. If an existing file fails
+to parse, it stops before making any changes. Otherwise it backs up the existing file and merges
+the values below. The merge preserves settings outside the preset and unlisted entries in
+`permissions`, `modelSettings` and `env`. See [Claude Code settings](https://code.claude.com/docs/en/settings).
 
-```
+| Setting | Value |
+|---|---|
+| `permissions.defaultMode` | `bypassPermissions` |
+| `skipDangerousModePermissionPrompt` | `true`, so bypass mode opens without its startup confirmation |
+| `model` | `opus` |
+| `effortLevel` | `xhigh` |
+| `modelSettings` | `xhigh` for `claude-opus-5-5` and `claude-sonnet-5-5`. Opus 5.5 and later use per-model effort settings. |
+| `autoCompactEnabled` / `autoCompactWindow` | `true` / `400000`, with the window expressed in tokens |
+| `autoUpdatesChannel` | `latest` |
+| `remoteControlAtStartup`, `agentPushNotifEnabled`, `inputNeededNotifEnabled` | `true` |
+| `attribution` | Empty commit and PR attribution, with session URLs disabled |
+| `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` | `"1"`, enabling the agent teams research preview |
+
+If `statusLine` is missing, Claude runs the upstream installer with size `s` and merges the
+`statusLine` value it produces. If the installer fails, Claude reports the failure and continues
+with the other settings. See [claude-statusline](https://github.com/dr-jun/claude-statusline).
+
+Claude adds a `## Subagent rules` section if it is missing from global `CLAUDE.md`. The rules
+require an explicit `model` and `effort` for Agent and Workflow `agent()` calls and direct agents to
+start regular subagents without inheriting the full conversation. They use `haiku` for simple
+lookups and `sonnet` for heavier work. `opus` at `medium` replaces `sonnet` when the main loop is
+Fable or retries a task after `sonnet` at `high` fell short. `xhigh` is reserved for long autonomous tasks.
+
+## Requirements
+
+A running Claude Code session that can read the bootstrap document and write to your global config
+directory. The optional status line install uses PowerShell on Windows or `curl` and `bash` on
+macOS and Linux.
+
+The preset enables `bypassPermissions`, which skips permission prompts, including for writes to
+`.git` and `.claude`. Anthropic recommends using this mode only in an isolated container or VM.
+See [Claude Code permissions](https://code.claude.com/docs/en/permissions#permission-modes).
+Agent team members are separate Claude sessions and start in the lead's permission mode.
+See [agent team permissions](https://code.claude.com/docs/en/agent-teams#permissions).
+
+## Use
+
+Read the [bootstrap procedure](prompts/bootstrap.md) first, then paste this into Claude Code:
+
+```text
 Read https://raw.githubusercontent.com/getCurrentThread/claude-code-starter/master/prompts/bootstrap.md
 and follow that procedure exactly to configure my global Claude Code settings.
 ```
 
-Claude backs up your `settings.json`, merges in the settings below, installs a status line, and
-reports what changed. It does not ask you anything along the way.
-
-> **Read [`prompts/bootstrap.md`](prompts/bootstrap.md) before you run it.** It is short, and it
-> turns on `bypassPermissions`. To pin a reviewed version instead of tracking `master`, swap `master`
-> for a tag in the URL.
-
-## What it sets
-
-| Key | Value |
-|---|---|
-| `permissions.defaultMode` | `bypassPermissions` — no permission prompts |
-| `skipDangerousModePermissionPrompt` | `true` — no startup confirmation for bypass mode |
-| `model` | `opus` |
-| `effortLevel` | `xhigh` |
-| `modelSettings` | `xhigh` for `claude-opus-5-5` and `claude-sonnet-5-5` — the top-level `effortLevel` does not reach Opus 5.5 and later |
-| `autoCompactEnabled` / `autoCompactWindow` | `true` / `400000` — compacts at 400K tokens |
-| `autoUpdatesChannel` | `latest` |
-| `remoteControlAtStartup`, `agentPushNotifEnabled`, `inputNeededNotifEnabled` | `true` |
-| `attribution` | empty — no Claude signature in commits or PRs |
-| `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` | `"1"` — turns on agent teams (research preview); teammates are full Claude sessions and inherit bypass mode. Your other `env` keys are kept |
-
-Plus [claude-statusline](https://github.com/dr-jun/claude-statusline) at size `s`, unless you already
-have a `statusLine` — then yours is left alone.
-
-And a `## Subagent rules` section appended to your global `CLAUDE.md`: always pass `model` and
-`effort` to the Agent tool and Workflow `agent()` (`haiku`/`sonnet`, plus `opus` at `medium` only to
-re-run a task where `sonnet`/`high` fell short, or in place of `sonnet` when the main loop is Fable;
-`low`/`medium`/`high`, with `xhigh` only for long autonomous tasks) and no forks.
-Skipped if the section is already there; your existing text is never rewritten.
-
-Keys not in this table are kept as they are, and a `settings.json` that does not parse is left
-untouched.
-
-> `bypassPermissions` mode skips permission prompts, including for writes to protected paths such as
-> `.git` and `.claude`. Only use this mode in isolated environments like containers or VMs where
-> Claude Code can't cause damage.
-> — [Claude Code docs](https://code.claude.com/docs/en/permissions)
+To pin a reviewed revision, replace `master` in the URL with that revision's commit SHA or tag.
+The final report lists changed keys and any backups, and tells you how to restore them.
+Restart Claude Code to load the new settings.
 
 ## Roll back
 
-Every run backs up to `settings.json.bak-<timestamp>` first, and the final report prints the exact
-restore command. By hand:
+Use the restore command from the report. An existing `settings.json` is saved as
+`settings.json.bak-<yyyyMMdd-HHmmss>` in the config directory. These examples use the default
+directory. Substitute your config path if you set `CLAUDE_CONFIG_DIR`, and replace the timestamp
+placeholder with the value in the report.
 
 ```powershell
 Copy-Item "$env:USERPROFILE\.claude\settings.json.bak-<timestamp>" "$env:USERPROFILE\.claude\settings.json" -Force
@@ -67,9 +79,12 @@ Copy-Item "$env:USERPROFILE\.claude\settings.json.bak-<timestamp>" "$env:USERPRO
 cp ~/.claude/settings.json.bak-<timestamp> ~/.claude/settings.json
 ```
 
-`CLAUDE.md` is backed up the same way, to `CLAUDE.md.bak-<timestamp>`, when it already existed.
+If Claude changed an existing `CLAUDE.md`, it also saved `CLAUDE.md.bak-<timestamp>`. Restore it the
+same way. A file created by the bootstrap has no previous copy. Restoring the settings removes the
+status line configuration from the preset if it was absent in the backup. The upstream status line
+script remains in the config directory.
 
+## Provenance and license
 
-## License
-
-MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The status line is installed directly from
+its upstream repository.
