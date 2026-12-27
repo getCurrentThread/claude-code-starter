@@ -47,27 +47,27 @@ Respond in the user's language.
 - If it exists, copy it to `settings.json.bak-<yyyyMMdd-HHmmss>` **now**, before anything else
   writes to it. Everything below merges from this parsed copy.
 
-## Step 2 — Status line (claude-statusline, size `m`)
+## Step 2 — Status line (claude-statusline, size `s`)
 
 Skip this step if the current settings already have a `statusLine` key — leave it exactly as it is.
 
-Otherwise run the upstream installer with the `m` preset:
+Otherwise run the upstream installer with the `s` preset:
 
 - Windows:
 
   ```powershell
   $src = irm https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.ps1
-  & ([scriptblock]::Create($src.TrimStart([char]0xFEFF))) m
+  & ([scriptblock]::Create($src.TrimStart([char]0xFEFF))) s
   ```
 
-- macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.sh | bash -s -- m`
+- macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.sh | bash -s -- s`
 
 On Windows, run the installer as text, never as a file (`& .\install.ps1`). Windows PowerShell 5.1
 reads a `.ps1` file without a BOM in the system code page (CP949 on Korean Windows), and the
 installer's Korean text then fails to parse. If you save it to read it first, run that same text:
 read it as UTF-8 (`[System.IO.File]::ReadAllText($path, (New-Object System.Text.UTF8Encoding $false))`)
 and pass it through the same `TrimStart` and `[scriptblock]::Create`. Keep the `TrimStart`: `irm`
-keeps a BOM as a leading U+FEFF, and the installer's `param` block would then drop the `m` preset.
+keeps a BOM as a leading U+FEFF, and the installer's `param` block would then drop the `s` preset.
 
 The installer rewrites `settings.json` itself. Read back **only** its `statusLine` value and carry
 it into the merge; ignore the rest of what it wrote (on Windows PowerShell 5.1 it can mangle
