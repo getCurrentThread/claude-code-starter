@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="438" viewBox="0 0 960 438" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">Set up Claude Code from one prompt</title>
+<desc id="diagram-desc">Read the bootstrap procedure and find the global Claude Code configuration. Parse and back up existing settings before applying the preset. Merge a status line if needed and add subagent rules if they are missing. An invalid settings file stops the procedure before writing, and a successful run reports changes and rollback commands.</desc>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f6f8fa; --surface: #ffffff; --border: #d0d7de;
+    --ink: #1f2328; --muted: #505c68; --route: #657380;
+    --blue: #0963c0; --blue-soft: #ddf0ff; --green: #1a6b39; --green-soft: #e4f6e9;
+    --amber: #895500; --amber-soft: #fff1ce;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --panel: #151b23; --surface: #10161e; --border: #343d48;
+      --ink: #f0f6fc; --muted: #abb7c3; --route: #8c9aaa;
+      --blue: #80bcff; --blue-soft: #152e48; --green: #8cdaab; --green-soft: #163425;
+      --amber: #f0c46d; --amber-soft: #362912;
+    }
+  }
+  .canvas { fill: var(--bg); stroke: var(--border); }
+  .panel { fill: var(--panel); stroke: var(--border); }
+  .surface { fill: var(--surface); stroke: var(--border); }
+  .band { fill: var(--panel); }
+  .blue { color: var(--blue); fill: var(--blue-soft); }
+  .green { color: var(--green); fill: var(--green-soft); }
+  .amber { color: var(--amber); fill: var(--amber-soft); }
+  .tile, .icon { stroke: currentColor; }
+  .tile { stroke-width: 1; }
+  .focus { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 1.25; }
+  .line { fill: none; stroke: var(--route); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow { marker-end: url(#arrow); }
+  .arrowhead, .junction { fill: var(--route); }
+  .icon { fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .signal { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 15 100; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .signal { animation: travel 1.4s ease-out 2; }
+  }
+  @keyframes travel {
+    from { stroke-dashoffset: 15; opacity: 0; }
+    20%, 75% { opacity: 0.9; }
+    to { stroke-dashoffset: -95; opacity: 0; }
+  }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { fill: var(--ink); font-size: 28px; font-weight: 700; }
+  .subtitle { fill: var(--muted); font-size: 16px; }
+  .label { fill: var(--ink); font-size: 19px; font-weight: 650; }
+  .strong { fill: var(--ink); font-size: 16px; font-weight: 650; }
+  .body { fill: var(--muted); font-size: 15px; }
+  .small { fill: var(--muted); font-size: 14px; }
+  .code { fill: var(--ink); font-size: 14px; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+</style>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.4" refY="4" orient="auto">
+    <path d="M1 1 L7 4 L1 7 Z" class="arrowhead"/>
+  </marker>
+  <symbol id="terminal" viewBox="0 0 24 24"><g class="icon"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 8h18m-14 4 3 2.5L7 17m6 0h4"/></g></symbol>
+  <symbol id="backup" viewBox="0 0 24 24"><g class="icon"><path d="M9 4h7l4 4v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm7 0v4h4M4 17V5a4 4 0 0 1 4-4m2 11h7m-7 4h7"/></g></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><g class="icon"><path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h9m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></g></symbol>
+  <symbol id="caution" viewBox="0 0 24 24"><g class="icon"><path d="m10.5 4.6-7.7 13A1.6 1.6 0 0 0 4.2 20h15.6a1.6 1.6 0 0 0 1.4-2.4l-7.7-13a1.75 1.75 0 0 0-3 0ZM12 9v4m0 3h.01"/></g></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><g class="icon"><path d="m5 12 4 4L19 6"/><path d="M8 5a8 8 0 1 0 12 7" opacity=".52"/></g></symbol>
+</defs>
+<rect x="0.5" y="0.5" width="959" height="437" rx="18" class="canvas"/>
+<text x="32" y="49" class="title">Set up Claude Code from one prompt</text>
+<text x="32" y="76" class="subtitle">The bootstrap reads the global config, backs it up and applies the preset.</text>
+<path d="M 310 223 H 339" class="line arrow"/>
+<path d="M 619 223 H 648" class="line arrow"/>
+<path d="M 311 223 H 337" pathLength="100" class="signal" style="animation-delay:200ms"/>
+<path d="M 620 223 H 646" pathLength="100" class="signal" style="animation-delay:600ms"/>
+<rect x="32" y="110" width="278" height="211" rx="13" class="panel"/>
+<g class="blue">
+<rect x="50" y="129" width="61" height="61" rx="10" class="tile blue"/>
+<use href="#terminal" x="62.2" y="141.2" width="36.6" height="36.6"/>
+</g>
+<text x="50" y="219" class="label">Read the bootstrap</text>
+<text x="50" y="247" class="body">Paste the prompt into Claude Code.</text>
+<text x="50" y="276" class="code">prompts/bootstrap.md</text>
+<rect x="341" y="110" width="278" height="211" rx="13" class="panel"/>
+<g class="amber">
+<rect x="359" y="129" width="61" height="61" rx="10" class="tile amber"/>
+<use href="#backup" x="371.2" y="141.2" width="36.6" height="36.6"/>
+</g>
+<text x="359" y="219" class="label">Parse and back up</text>
+<text x="359" y="247" class="body">Save the current file before writing.</text>
+<text x="359" y="276" class="code">settings.json</text>
+<rect x="650" y="110" width="278" height="211" rx="13" class="focus"/>
+<g class="blue">
+<rect x="668" y="129" width="61" height="61" rx="10" class="tile blue"/>
+<use href="#sliders" x="680.2" y="141.2" width="36.6" height="36.6"/>
+</g>
+<text x="668" y="219" class="label">Apply the preset</text>
+<text x="668" y="247" class="body">Merge the settings and status line.</text>
+<text x="668" y="271" class="body">Add missing subagent rules.</text>
+<rect x="32" y="342" width="426" height="76" rx="13" class="band"/>
+<g class="amber">
+<rect x="47" y="359" width="41" height="41" rx="10" class="tile amber"/>
+<use href="#caution" x="55.2" y="367.2" width="24.599999999999998" height="24.599999999999998"/>
+</g>
+<text x="102" y="370" class="strong">Invalid settings.json</text>
+<text x="102" y="393" class="body">Report the error and stop before writing.</text>
+<rect x="475" y="342" width="453" height="76" rx="13" class="band"/>
+<g class="green">
+<rect x="490" y="359" width="41" height="41" rx="10" class="tile green"/>
+<use href="#tick" x="498.2" y="367.2" width="24.599999999999998" height="24.599999999999998"/>
+</g>
+<text x="545" y="370" class="strong">After the merge</text>
+<text x="545" y="393" class="body">See the report, then restart Claude Code.</text>
+</svg>

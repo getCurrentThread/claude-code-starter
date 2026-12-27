@@ -5,6 +5,8 @@ edit, applies a preset and reports the changes without asking for input.
 
 [한국어](README.ko.md)
 
+![The bootstrap reads the global config, backs up existing settings, applies the preset and reports how to roll back. Invalid settings stop the process before it writes.](docs/overview.svg)
+
 The preset sets the model and effort, enables Remote Control and agent teams, installs a small
 status line when needed, and adds subagent rules to global `CLAUDE.md`.
 
