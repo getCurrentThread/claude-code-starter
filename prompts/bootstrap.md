@@ -56,11 +56,11 @@ Otherwise run the upstream installer with the `m` preset:
 - Windows:
 
   ```powershell
-  $src = irm https://raw.githubusercontent.com/awesomezun/claude-statusline/main/install.ps1
+  $src = irm https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.ps1
   & ([scriptblock]::Create($src.TrimStart([char]0xFEFF))) m
   ```
 
-- macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/awesomezun/claude-statusline/main/install.sh | bash -s -- m`
+- macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.sh | bash -s -- m`
 
 On Windows, run the installer as text, never as a file (`& .\install.ps1`). Windows PowerShell 5.1
 reads a `.ps1` file without a BOM in the system code page (CP949 on Korean Windows), and the
