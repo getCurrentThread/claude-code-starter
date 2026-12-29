@@ -26,7 +26,7 @@ the values below. The merge preserves settings outside the preset and unlisted e
 | `effortLevel` | `xhigh` |
 | `modelSettings` | `xhigh` for `claude-opus-5-5` and `claude-sonnet-5-5`. Opus 5.5 and later use per-model effort settings. |
 | `autoCompactEnabled` / `autoCompactWindow` | `true` / `400000`, with the window expressed in tokens |
-| `autoUpdatesChannel` | `latest` |
+| `autoUpdatesChannel` | `latest`. Homebrew installs ignore it and follow the channel of the installed cask. |
 | `remoteControlAtStartup`, `agentPushNotifEnabled`, `inputNeededNotifEnabled` | `true` |
 | `attribution` | Empty commit and PR attribution, with session URLs disabled |
 | `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` | `"1"`, enabling the agent teams research preview |
@@ -44,8 +44,9 @@ Fable or retries a task after `sonnet` at `high` fell short. `xhigh` is reserved
 ## Requirements
 
 A running Claude Code session that can read the bootstrap document and write to your global config
-directory. The optional status line install uses PowerShell on Windows or `curl` and `bash` on
-macOS and Linux.
+directory. The optional status line install uses PowerShell on Windows or `curl`, `bash` and `jq` on
+macOS and Linux. macOS 15 and later include `jq`. If it is missing, the upstream installer tries to
+install it with Homebrew on macOS or the system package manager on Linux.
 
 The preset enables `bypassPermissions`, which skips permission prompts, including for writes to
 `.git` and `.claude`. Anthropic recommends using this mode only in an isolated container or VM.
@@ -54,6 +55,13 @@ Agent team members are separate Claude sessions and start in the lead's permissi
 See [agent team permissions](https://code.claude.com/docs/en/agent-teams#permissions).
 
 ## Use
+
+On macOS, install Claude Code if you do not have it yet, then start it in Terminal with `claude`.
+[Other install methods](https://code.claude.com/docs/en/setup), including Homebrew, also work.
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
 
 Read the [bootstrap procedure](prompts/bootstrap.md) first, then paste this into Claude Code:
 
@@ -85,6 +93,19 @@ If Claude changed an existing `CLAUDE.md`, it also saved `CLAUDE.md.bak-<timesta
 same way. A file created by the bootstrap has no previous copy. Restoring the settings removes the
 status line configuration from the preset if it was absent in the backup. The upstream status line
 script remains in the config directory.
+
+To remove the preset completely on macOS or Linux, restore both backups first. If the bootstrap
+created `settings.json`, delete that file instead. If it created `CLAUDE.md`, delete the
+`## Subagent rules` section. Then delete the status line script, if the bootstrap installed it, and
+the backups you no longer need:
+
+```bash
+rm ~/.claude/awesome-statusline.sh
+rm ~/.claude/settings.json.bak-<timestamp> ~/.claude/CLAUDE.md.bak-<timestamp>
+```
+
+This leaves Claude Code itself installed. To remove it as well, see
+[Uninstall Claude Code](https://code.claude.com/docs/en/setup#uninstall-claude-code).
 
 ## Provenance and license
 

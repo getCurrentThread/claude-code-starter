@@ -28,7 +28,7 @@ Claude는 [`prompts/bootstrap.md`](prompts/bootstrap.md)의 절차를 따릅니�
 | `effortLevel` | `xhigh` |
 | `modelSettings` | `claude-opus-5-5`와 `claude-sonnet-5-5`를 `xhigh`로 설정합니다. Opus 5.5 이상은 모델별 추론 강도를 사용합니다. |
 | `autoCompactEnabled` / `autoCompactWindow` | `true` / `400000`. 창 크기의 단위는 토큰입니다. |
-| `autoUpdatesChannel` | `latest` |
+| `autoUpdatesChannel` | `latest`. Homebrew로 설치했다면 이 값 대신 설치한 cask의 채널을 따릅니다. |
 | `remoteControlAtStartup`, `agentPushNotifEnabled`, `inputNeededNotifEnabled` | `true` |
 | `attribution` | 커밋과 PR에 기여자 표기를 추가하지 않으며 세션 URL도 표시하지 않습니다. |
 | `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` | `"1"`. 실험 중인 에이전트 팀 기능을 켭니다. |
@@ -48,8 +48,10 @@ Workflow의 `agent()`를 호출할 때 `model`과 `effort`를 명시하고, 전�
 ## 요구 사항
 
 초기 설정 문서를 읽고 전역 설정 폴더에 쓸 수 있는 Claude Code 세션이 필요합니다.
-선택 사항인 상태줄을 설치할 때는 Windows에서 PowerShell, macOS와 Linux에서 `curl`과
-`bash`를 사용합니다.
+선택 사항인 상태줄을 설치할 때는 Windows에서 PowerShell, macOS와 Linux에서 `curl`,
+`bash`, `jq`를 사용합니다. macOS 15 이상에는 `jq`가 들어 있습니다. `jq`가 없으면 원본
+설치 프로그램이 macOS에서는 Homebrew로, Linux에서는 시스템 패키지 관리자로 설치를
+시도합니다.
 
 사전 설정은 `bypassPermissions`를 켭니다. 이 모드에서는 `.git`과 `.claude`에 쓸 때도
 권한을 묻지 않습니다. Anthropic은 격리된 컨테이너나 가상 머신에서만 이 모드를 사용할
@@ -58,6 +60,13 @@ Workflow의 `agent()`를 호출할 때 `model`과 `effort`를 명시하고, 전�
 [에이전트 팀 권한](https://code.claude.com/docs/en/agent-teams#permissions)도 참고하세요.
 
 ## 사용
+
+macOS에 Claude Code가 없다면 먼저 설치한 뒤 터미널에서 `claude`로 시작하세요. Homebrew를
+비롯한 [다른 설치 방법](https://code.claude.com/docs/en/setup)도 사용할 수 있습니다.
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
 
 [초기 설정 절차](prompts/bootstrap.md)를 먼저 읽고, 아래 내용을 Claude Code에
 붙여 넣으세요.
@@ -90,6 +99,19 @@ cp ~/.claude/settings.json.bak-<timestamp> ~/.claude/settings.json
 있습니다. 초기 설정 과정에서 새로 만든 파일에는 이전 사본이 없습니다. 백업에 상태줄
 설정이 없었다면 설정을 복원할 때 사전 설정에서 추가한 상태줄 구성도 사라집니다.
 원본 저장소에서 설치한 상태줄 스크립트는 설정 폴더에 남습니다.
+
+macOS나 Linux에서 사전 설정을 완전히 제거하려면 먼저 두 백업을 복원하세요. 초기 설정
+과정에서 `settings.json`을 새로 만들었다면 복원하는 대신 그 파일을 삭제하고, `CLAUDE.md`를
+새로 만들었다면 `## Subagent rules` 섹션을 삭제하세요. 그런 다음 초기 설정 과정에서 설치한
+상태줄 스크립트와 더 필요 없는 백업을 삭제하세요.
+
+```bash
+rm ~/.claude/awesome-statusline.sh
+rm ~/.claude/settings.json.bak-<timestamp> ~/.claude/CLAUDE.md.bak-<timestamp>
+```
+
+Claude Code 자체는 그대로 남습니다. 함께 제거하려면
+[Claude Code 제거](https://code.claude.com/docs/en/setup#uninstall-claude-code)를 참고하세요.
 
 ## 출처와 라이선스
 

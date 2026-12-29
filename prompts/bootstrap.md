@@ -60,7 +60,20 @@ Otherwise run the upstream installer with the `s` preset:
   & ([scriptblock]::Create($src.TrimStart([char]0xFEFF))) s
   ```
 
-- macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.sh | bash -s -- s`
+- macOS/Linux:
+
+  ```bash
+  tmp="$(mktemp -d)" &&
+    curl -fsSL https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.sh -o "$tmp/install.sh" &&
+    CLAUDE_CONFIG_DIR="$tmp" bash "$tmp/install.sh" s --statusline &&
+    mkdir -p "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" &&
+    cp "$tmp/awesome-statusline.sh" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/" &&
+    cat "$tmp/settings.json" &&
+    rm -rf "$tmp"
+  ```
+
+The preset and the status line display are already chosen here. Skip the questions that the
+installer's comments tell an assistant to ask.
 
 On Windows, run the installer as text, never as a file (`& .\install.ps1`). Windows PowerShell 5.1
 reads a `.ps1` file without a BOM in the system code page (CP949 on Korean Windows), and the
@@ -69,9 +82,19 @@ read it as UTF-8 (`[System.IO.File]::ReadAllText($path, (New-Object System.Text.
 and pass it through the same `TrimStart` and `[scriptblock]::Create`. Keep the `TrimStart`: `irm`
 keeps a BOM as a leading U+FEFF, and the installer's `param` block would then drop the `s` preset.
 
-The installer rewrites `settings.json` itself. Read back **only** its `statusLine` value and carry
-it into the merge; ignore the rest of what it wrote (on Windows PowerShell 5.1 it can mangle
-non-ASCII text). If the installer fails, continue without a status line and say so in the report.
+On Windows, the installer rewrites `settings.json` itself. Read back **only** its `statusLine` value
+and carry it into the merge; ignore the rest of what it wrote (on Windows PowerShell 5.1 it can
+mangle non-ASCII text).
+
+On macOS/Linux, the block gives the installer a scratch config directory and copies out only the
+renderer. Run directly, the installer would replace a symlinked `settings.json` with a regular file
+and reset its mode. Take the `statusLine` value from the JSON the block prints. Its command always
+points at `~/.claude/awesome-statusline.sh`, so if `CLAUDE_CONFIG_DIR` is set, replace that path with
+the absolute path of the copied renderer in single quotes, for example
+`bash '/path/to/config/awesome-statusline.sh' small`.
+
+If the installer fails (on macOS/Linux, the block exits non-zero), continue without a status line and
+say so in the report.
 
 ## Step 3 — Merge and write
 
@@ -89,6 +112,9 @@ without BOM**. On Windows, do not use `Set-Content` or `>`; use:
 ```powershell
 [System.IO.File]::WriteAllText($path, $json, (New-Object System.Text.UTF8Encoding $false))
 ```
+
+On macOS/Linux, `settings.json` and `CLAUDE.md` may be symlinks into a dotfiles repository. Write to
+the file the link points to and keep its mode. Do not `mv` a temporary file over the link.
 
 ## Step 4 — Subagent rules (CLAUDE.md)
 
@@ -128,4 +154,6 @@ Re-read the file, confirm it parses and holds every value above. Then tell the u
 - The backup path, and the rollback command:
   - Windows: `Copy-Item "<backup>" "<settings.json>" -Force`
   - macOS/Linux: `cp "<backup>" "<settings.json>"`
+- If `claude` is a Homebrew install (on macOS, `command -v claude` links into `Caskroom`): the cask
+  picks the release channel, so `autoUpdatesChannel` has no effect, and updates need `brew upgrade`.
 - **Restart Claude Code** for the settings to take effect.
