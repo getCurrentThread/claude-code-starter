@@ -13,4 +13,6 @@ repository. Nothing is vendored, mirrored, or re-hosted here.
   in `settings.json`. Skipped when a `statusLine` is already configured.
 - Invoked by this repo with the `s` size preset:
   - Windows: `$src = irm https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.ps1; & ([scriptblock]::Create($src.TrimStart([char]0xFEFF))) s`
-  - macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/dr-jun/claude-statusline/main/install.sh | bash -s -- s`
+  - macOS/Linux: `install.sh` from the same repository, run as `bash install.sh s --statusline` in a
+    scratch config directory. The renderer is then copied into your config directory. See Step 2 of
+    [`prompts/bootstrap.md`](prompts/bootstrap.md).
